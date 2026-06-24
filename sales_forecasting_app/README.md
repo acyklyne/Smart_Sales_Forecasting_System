@@ -1,70 +1,106 @@
-# Getting Started with Create React App
+# Smart Sales Forecasting System
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A browser-based sales forecasting application using TensorFlow.js for machine learning. Upload historical sales data (CSV) and generate 6-month predictions using a neural network trained entirely in the browser.
 
-## Available Scripts
+## Features
 
-In the project directory, you can run:
+- **CSV Upload** - Upload sales data with date, product, and quantity columns
+- **Automatic Validation** - File format, size, and content validation
+- **Neural Network Forecasting** - Trains a TensorFlow.js model in-browser
+- **Interactive Charts** - Visualize actual vs predicted sales with Recharts
+- **Product Search** - Filter predictions by product name
+- **Responsive Design** - Works on desktop and mobile
 
-### `npm start`
+## Tech Stack
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+- **Vite** - Build tool and dev server
+- **React 18** - UI framework
+- **TensorFlow.js** - ML training in the browser
+- **Recharts** - Data visualization
+- **React Bootstrap** - UI components
+- **Tailwind CSS** - Utility styles
+- **PapaParse** (via custom parser) - CSV handling
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## Quick Start
 
-### `npm test`
+### Prerequisites
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+- Node.js 18+
+- npm 9+
 
-### `npm run build`
+### Install
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+```bash
+cd sales_forecasting_app
+npm install
+```
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+### Run (Development)
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+```bash
+npm run dev
+```
 
-### `npm run eject`
+Opens at [http://localhost:3000](http://localhost:3000)
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+### Build (Production)
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+```bash
+npm run build
+npm run preview
+```
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+## Usage
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+1. Click **Upload** and select a CSV file
+2. The CSV must have headers: `sales_date, product_description, quantity_sold`
+3. Date format: `YYYY-MM` (e.g., `2024-01`)
+4. Click **Predict** to train the model and generate forecasts
+5. Use the search box to filter by product
 
-## Learn More
+### Sample CSV Format
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+```csv
+sales_date,product_description,quantity_sold
+2024-01,Widget A,120
+2024-01,Widget B,85
+2024-02,Widget A,135
+2024-02,Widget B,92
+```
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+## Project Structure
 
-### Code Splitting
+```
+sales_forecasting_app/
+├── public/               # Static assets
+├── src/
+│   ├── components/
+│   │   ├── ErrorBoundary.js   # React error boundary
+│   │   ├── FileUpload.js      # CSV upload & validation
+│   │   ├── ModelTraining.js   # Train trigger button
+│   │   └── SalesChart.js      # Forecast visualization
+│   ├── utils/
+│   │   ├── dataProcessing.js  # CSV parsing & normalization
+│   │   └── modelUtils.js      # TensorFlow.js model definition
+│   ├── App.js
+│   ├── App.css
+│   ├── index.js
+│   └── index.css
+├── index.html             # Vite entry point
+├── package.json
+├── vite.config.js
+└── README.md
+```
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+## Scripts
 
-### Analyzing the Bundle Size
+| Command           | Description                  |
+| ----------------- | ---------------------------- |
+| `npm run dev`     | Start development server     |
+| `npm run build`   | Build for production         |
+| `npm run preview` | Preview production build     |
+| `npm run lint`    | Run ESLint                   |
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+## License
 
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+MIT

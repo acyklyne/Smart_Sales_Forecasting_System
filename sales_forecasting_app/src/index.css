@@ -1,37 +1,26 @@
-body {
-  margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+*, *::before, *::after {
+  box-sizing: border-box;
 }
 
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
 }
 
-/* index.css */
-.container {
-  max-width: 1200px; /* Limit maximum container width */
-  margin: auto; /* Center the container */
-  padding: 20px; /* Padding around the container */
+::-webkit-scrollbar-track {
+  background: #0f1a2e;
 }
 
-
-
-.form-label {
-  font-weight: bold; /* Bold labels for better visibility */
+::-webkit-scrollbar-thumb {
+  background: rgba(99, 102, 241, 0.25);
+  border-radius: 3px;
 }
 
-.form-check-label {
-  margin-left: 10px; /* Spacing between checkbox and label */
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(99, 102, 241, 0.4);
 }
 
-/* Responsive design adjustments */
-@media (max-width: 768px) {
-  .chart-container {
-      height: 300px; /* Adjust chart height on smaller screens */
-  }
+::selection {
+  background: rgba(99, 102, 241, 0.3);
+  color: #e2e8f0;
 }

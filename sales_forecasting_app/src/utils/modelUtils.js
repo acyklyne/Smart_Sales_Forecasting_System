@@ -37,11 +37,13 @@ const generatePredictions = (model, processedData, dataStats) => {
       const input = tf.tensor2d([[futureDate, product]]);
       const prediction = model.predict(input);
       const predValue = prediction.dataSync()[0];
+      input.dispose();
+      prediction.dispose();
       
       const denormalizedValue = predValue * (dataStats.max - dataStats.min) + dataStats.min;
       
       predictions.push({
-        sales_date: `${Math.floor(futureDate/12) + 2024}-${(futureDate%12 || 12).toString().padStart(2, '0')}`,
+        sales_date: `${Math.floor((futureDate - 1) / 12) + 2024}-${((futureDate - 1) % 12 + 1).toString().padStart(2, '0')}`,
         product_description: processedData.find(d => d.encoded_product === product).product_description,
         predicted_quantity: Math.round(denormalizedValue)
       });
