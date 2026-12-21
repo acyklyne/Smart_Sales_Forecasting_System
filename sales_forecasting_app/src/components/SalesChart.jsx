@@ -45,23 +45,23 @@ export default function SalesChart({data, product, onSelect, horizon}) {
   const common = {isAnimationActive: false, strokeWidth: 3, type: 'monotone', activeDot: {r: 5, strokeWidth: 2}};
   return <section className="panel trend">
     <div className="row">
-      <h2>Sales trend</h2>
+      <h2>Sales Trend</h2>
       <div className="actions">
-        {onSelect && <Select icon={Package} label="Chart product" value={product} onChange={onSelect}>
-          <option value="">All products</option>
+        {onSelect && <Select icon={Package} label="Chart Product" value={product} onChange={onSelect}>
+          <option value="">All Products</option>
           {[...products.keys()].sort().map(name => <option key={name}>{name}</option>)}
         </Select>}
-        <div className="toggle" role="group" aria-label="Chart type">
-          <button aria-label="Line chart" title="Line chart" aria-pressed={!bars} onClick={() => setBars(false)}><ChartSpline size={17}/></button>
-          <button aria-label="Bar chart" title="Bar chart" aria-pressed={bars} onClick={() => setBars(true)}><ChartColumn size={17}/></button>
+        <div className="toggle" role="group" aria-label="Chart Type">
+          <button aria-label="Line Chart" title="Line Chart" aria-pressed={!bars} onClick={() => setBars(false)}><ChartSpline size={17}/></button>
+          <button aria-label="Bar Chart" title="Bar Chart" aria-pressed={bars} onClick={() => setBars(true)}><ChartColumn size={17}/></button>
         </div>
       </div>
     </div>
-    <div className={bars ? "legend bars" : "legend"}><span>Actual sales</span><span>Forecast</span>
-      {last - first >= 12 && <Select label="History shown" value={history} onChange={v => setHistory(+v)}>
-        <option value="12">12 mo history</option>
-        {last - first >= 24 && <option value="24">24 mo history</option>}
-        <option value="0">Full history</option>
+    <div className={bars ? "legend bars" : "legend"}><span>Actual Sales</span><span>Forecast</span>
+      {last - first >= 12 && <Select label="History Shown" value={history} onChange={v => setHistory(+v)}>
+        <option value="12">12 Mo History</option>
+        {last - first >= 24 && <option value="24">24 Mo History</option>}
+        <option value="0">Full History</option>
       </Select>}
     </div>
     <div className="plot">

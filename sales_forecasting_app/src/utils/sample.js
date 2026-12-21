@@ -13,7 +13,7 @@ const catalog = [
   ['HD Webcam', [175, 180, 135, 230, 160, 240, 320, 260, 280, 360, 275, 380, 325, 310, 440, 460, 370, 480]],
 ];
 
-export const sample = { name: 'Sample data', rows: [], predictions: [] };
+export const sample = { name: 'Sample Data', rows: [], predictions: [] };
 for (const [product_description, values] of catalog) {
   values.forEach((value, i) => {
     const record = { sales_date: monthKey(monthIndex('2025-01') + i), product_description };

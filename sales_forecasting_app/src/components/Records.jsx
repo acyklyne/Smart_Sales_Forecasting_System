@@ -21,8 +21,8 @@ export default function Records({data, rows, horizon, demo, onProduct}) {
   const [sort, setSort] = useState(rows ? 'date' : 'forecast');
   const [direction, setDirection] = useState(-1);
   const size = 10;
-  const columns = rows ? {date:'Sales month', name:'Product', quantity:'Units sold'} :
-    {name:'Product', actual:'Last ' + horizon + ' months', forecast:'Next ' + horizon + ' months', change:'Change'};
+  const columns = rows ? {date:'Sales Month', name:'Product', quantity:'Units Sold'} :
+    {name:'Product', actual:'Last ' + horizon + ' Months', forecast:'Next ' + horizon + ' Months', change:'Change'};
   const items = useMemo(() => rows ?
     rows.map(r => ({name:r.product_description, date:r.sales_date, quantity:r.quantity_sold})) :
     Array.from(data.products, ([name, series]) => ({name, series, ...metrics(series, data.last, horizon)})),
@@ -36,11 +36,11 @@ export default function Records({data, rows, horizon, demo, onProduct}) {
   const pages = Math.ceil(filtered.length / size);
   return <section className="panel records">
     <div className="row">
-      <h2>{rows ? 'Sales records' : 'Product breakdown'} <small>{format(items.length)}</small></h2>
+      <h2>{rows ? 'Sales Records' : 'Product Breakdown'} <small>{format(items.length)}</small></h2>
       <label className="search">
         <Search size={16}/>
-        <input aria-label="Search products" placeholder="Search products" value={query} onChange={e => search(e.target.value)}/>
-        {query && <button className="icon" aria-label="Clear search" onClick={() => search('')}><X size={16}/></button>}
+        <input aria-label="Search Products" placeholder="Search Products" value={query} onChange={e => search(e.target.value)}/>
+        {query && <button className="icon" aria-label="Clear Search" onClick={() => search('')}><X size={16}/></button>}
       </label>
     </div>
     <div className="table-scroll">
@@ -56,7 +56,7 @@ export default function Records({data, rows, horizon, demo, onProduct}) {
               {sort !== key ? <ArrowUpDown size={13}/> : direction === 1 ? <ArrowUp size={14}/> : <ArrowDown size={14}/>}
             </button>
           </th>)}
-          {!rows && <><th>12-month trend</th><th><span className="sr">Details</span></th></>}
+          {!rows && <><th>12-Month Trend</th><th><span className="sr">Details</span></th></>}
         </tr></thead>
         <tbody>
           {filtered.slice(page*size, (page+1)*size).map((item,i) => rows ?
@@ -72,10 +72,10 @@ export default function Records({data, rows, horizon, demo, onProduct}) {
         </tbody>
       </table>
     </div>
-    {!filtered.length && <div className="empty">No matching products. <button className="link" onClick={() => search('')}>Clear search</button></div>}
+    {!filtered.length && <div className="empty">No matching products. <button className="link" onClick={() => search('')}>Clear Search</button></div>}
     {pages > 1 && <div className="pager">Page {page+1} of {pages}
-      <button aria-label="Previous page" disabled={!page} onClick={() => setPage(page-1)}><ChevronLeft size={16}/></button>
-      <button aria-label="Next page" disabled={page+1 >= pages} onClick={() => setPage(page+1)}><ChevronRight size={16}/></button>
+      <button aria-label="Previous Page" disabled={!page} onClick={() => setPage(page-1)}><ChevronLeft size={16}/></button>
+      <button aria-label="Next Page" disabled={page+1 >= pages} onClick={() => setPage(page+1)}><ChevronRight size={16}/></button>
     </div>}
   </section>;
 }

@@ -18,10 +18,10 @@ Open [localhost:3000](http://localhost:3000). For a production build use `npm ru
 
 The opening dataset contains fictional sales for eight products and fixed illustrative projections. It loads without training a model.
 
-1. Choose **Import CSV** to download a sample or select your own file. Check the record count and date range, then choose **Generate forecast**.
+1. Choose **Import CSV** to download a sample or select your own file. Check the record count and date range, then choose **Generate Forecast**.
 2. Review the **Overview** for actual and forecast units. The product selector changes the chart, summary and exported forecast. The table below always compares the full catalog.
 3. Search or sort **Products**. Select a row to inspect that product and export its forecast.
-4. Open **Sales data** to inspect the original records, download a CSV or remove an import and restore the sample.
+4. Open **Sales Data** to inspect the original records, download a CSV or remove an import and restore the sample.
 
 The current import lives in memory. Refreshing or closing the tab clears it. Download any results you want to keep.
 

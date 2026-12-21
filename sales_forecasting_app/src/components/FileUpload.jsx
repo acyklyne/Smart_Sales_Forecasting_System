@@ -48,13 +48,13 @@ export default function FileUpload({onImport, onClose}) {
       setBusy(false);
     }
   }
-  return <Modal title="Import sales data" onClose={onClose}>
+  return <Modal title="Import Sales Data" onClose={onClose}>
     <p>Use a CSV with these columns in any order.</p>
     <div className="example">
       <code>sales_date,product_description,quantity_sold<br/>2025-01,Wireless Mouse,120</code>
     </div>
     <button className="link" onClick={() => downloadCSV(sample.rows, 'smart-sample.csv')}>
-      <Download size={15}/> Download sample CSV
+      <Download size={15}/> Download Sample CSV
     </button>
     <input ref={input} hidden type="file" accept=".csv" onChange={e => {read(e.target.files[0]); e.target.value = '';}}/>
     <button className={'drop ' + (dragging ? 'drag' : '')} disabled={busy}
@@ -66,7 +66,7 @@ export default function FileUpload({onImport, onClose}) {
         <FileCheck2 size={26}/><strong>{file.name}</strong>
         <span>{format(file.rows.length)} records · {format(file.summary.products.size)} products</span>
         <span>{rangeLabel(file.summary.first, file.summary.last)}</span>
-        {!busy && <b>Choose another file</b>}
+        {!busy && <b>Choose Another File</b>}
       </> : <>
         <UploadCloud size={28}/><strong>{busy ? 'Reading…' : 'Choose a CSV or drop it here'}</strong>
         <span>YYYY-MM dates · Whole units · Up to 5 MB</span>
@@ -79,7 +79,7 @@ export default function FileUpload({onImport, onClose}) {
     </div> : <p className="privacy"><LockKeyhole size={15}/> Your sales data stays in this tab. Refreshing clears it.</p>}
     <div className="actions">
       <button onClick={onClose}>Cancel</button>
-      <button className="primary" disabled={!file || busy} onClick={generate}>Generate forecast</button>
+      <button className="primary" disabled={!file || busy} onClick={generate}>Generate Forecast</button>
     </div>
   </Modal>;
 }
