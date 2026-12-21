@@ -1,0 +1,47 @@
+name: Deploy sales forecasting to GitHub Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Build and check project paths
+        working-directory: sales_forecasting_app
+        run: |
+          npm ci
+          npm test --if-present
+          npm run build -- --base=/Smart_Sales_Forecasting_System/
+          grep -Fq '/Smart_Sales_Forecasting_System/assets/' dist/index.html
+          find dist -type f -name '*.map' -delete
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: sales_forecasting_app/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: publish
