@@ -1,105 +1,48 @@
-# Smart Sales Forecasting System
+# SMart
 
-A browser-based sales forecasting application using TensorFlow.js for machine learning. Upload historical sales data (CSV) and generate 6-month predictions using a neural network trained entirely in the browser.
+Explore monthly sales and estimate demand for the next three or six months. SMart runs locally in the browser with React, Recharts, PapaParse and TensorFlow.js.
 
-## Features
+## Run locally
 
-- **CSV Upload** - Upload sales data with date, product, and quantity columns
-- **Automatic Validation** - File format, size, and content validation
-- **Neural Network Forecasting** - Trains a TensorFlow.js model in-browser
-- **Interactive Charts** - Visualize actual vs predicted sales with Recharts
-- **Product Search** - Filter predictions by product name
-- **Responsive Design** - Works on desktop and mobile
+Use Node.js 18+ and npm 9+. From the repository root run
 
-## Tech Stack
-
-- **Vite** - Build tool and dev server
-- **React 18** - UI framework
-- **TensorFlow.js** - ML training in the browser
-- **Recharts** - Data visualization
-- **React Bootstrap** - UI components
-- **Tailwind CSS** - Utility styles
-- **PapaParse** (via custom parser) - CSV handling
-
-## Quick Start
-
-### Prerequisites
-
-- Node.js 18+
-- npm 9+
-
-### Install
-
-```bash
+```sh
 cd sales_forecasting_app
-npm install
-```
-
-### Run (Development)
-
-```bash
+npm ci
 npm run dev
 ```
 
-Opens at [http://localhost:3000](http://localhost:3000)
+Open [localhost:3000](http://localhost:3000). For a production build use `npm run build` and `npm run preview`. Run `npm test` for the data and model tests and `npm run lint` for ESLint.
 
-### Build (Production)
+## Using the dashboard
 
-```bash
-npm run build
-npm run preview
-```
+The opening dataset contains fictional sales for eight products and fixed illustrative projections. It loads without training a model.
 
-## Usage
+1. Choose **Import CSV** to download a sample or select your own file. Check the record count and date range, then choose **Generate forecast**.
+2. Review the **Overview** for actual and forecast units. The product selector changes the chart, summary and exported forecast. The table below always compares the full catalog.
+3. Search or sort **Products**. Select a row to inspect that product and export its forecast.
+4. Open **Sales data** to inspect the original records, download a CSV or remove an import and restore the sample.
 
-1. Click **Upload** and select a CSV file
-2. The CSV must have headers: `sales_date, product_description, quantity_sold`
-3. Date format: `YYYY-MM` (e.g., `2024-01`)
-4. Click **Predict** to train the model and generate forecasts
-5. Use the search box to filter by product
+The current import lives in memory. Refreshing or closing the tab clears it. Download any results you want to keep.
 
-### Sample CSV Format
+## CSV format
+
+Use a comma-separated UTF-8 file up to 5 MB. Include these three columns in any order. Dates must use YYYY-MM. Quantities must be whole numbers greater than or equal to zero.
 
 ```csv
 sales_date,product_description,quantity_sold
-2024-01,Widget A,120
-2024-01,Widget B,85
-2024-02,Widget A,135
-2024-02,Widget B,92
+2025-01,"Desk lamp, white",120
+2025-01,Wireless mouse,85
+2025-02,"Desk lamp, white",135
+2025-02,Wireless mouse,92
 ```
 
-## Project Structure
+## Interpreting results
 
-```
-sales_forecasting_app/
-├── public/               # Static assets
-├── src/
-│   ├── components/
-│   │   ├── ErrorBoundary.js   # React error boundary
-│   │   ├── FileUpload.js      # CSV upload & validation
-│   │   ├── ModelTraining.js   # Train trigger button
-│   │   └── SalesChart.js      # Forecast visualization
-│   ├── utils/
-│   │   ├── dataProcessing.js  # CSV parsing & normalization
-│   │   └── modelUtils.js      # TensorFlow.js model definition
-│   ├── App.js
-│   ├── App.css
-│   ├── index.js
-│   └── index.css
-├── index.html             # Vite entry point
-├── package.json
-├── vite.config.js
-└── README.md
-```
-
-## Scripts
-
-| Command           | Description                  |
-| ----------------- | ---------------------------- |
-| `npm run dev`     | Start development server     |
-| `npm run build`   | Build for production         |
-| `npm run preview` | Preview production build     |
-| `npm run lint`    | Run ESLint                   |
+- SMart sums duplicate rows per product and calendar month. The combined chart adds all reported products for each month. A missing month is a gap. Include an explicit zero for months with no sales.
+- The percentage compares projected units with the immediately preceding period of equal length. Missing months or a zero baseline prevent a percentage comparison.
+- A small neural network trains for 100 epochs on normalized month and product indices and observed units. Identical monthly quantities use a constant projection. The forecast starts after the last month in the file. The three-month view uses the first three months of the same six-month run.
+- This is an exploratory model. The numeric product index imposes an ordering, training varies between runs, and the model has no explicit seasonal features or accuracy guarantees. Review the estimates against held-out sales before using them for planning.
 
 ## License
 

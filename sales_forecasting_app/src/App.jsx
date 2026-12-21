@@ -1,141 +1,118 @@
-import React, { useState, useMemo, useCallback } from 'react';
-import { Card } from 'react-bootstrap';
-import ErrorBoundary from './components/ErrorBoundary';
+import { useMemo, useState } from 'react';
+import { CalendarDays, CircleHelp, Database, Download, Info, LayoutDashboard, Package, Table2, Trash2, Upload } from 'lucide-react';
 import FileUpload from './components/FileUpload';
-import ModelTraining from './components/ModelTraining';
 import SalesChart from './components/SalesChart';
-import { processData } from './utils/dataProcessing';
-import 'bootstrap/dist/css/bootstrap.min.css';
+import Records from './components/Records';
+import { Change, Modal, Select } from './components/Controls';
+import { sample } from './utils/sample';
+import { downloadCSV, format, metrics, monthIndex, monthLabel, rangeLabel, summarize } from './utils/dataProcessing';
 
-const RecordsIcon = () => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6366f1" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="3" y="14" width="7" height="7" /><rect x="14" y="14" width="7" height="7" />
-  </svg>
-);
+const views = [['Overview', LayoutDashboard], ['Products', Package], ['Sales data', Table2]];
 
-const ProductsIcon = () => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6366f1" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z" /><line x1="7" y1="7" x2="7.01" y2="7" />
-  </svg>
-);
-
-const CalendarIcon = () => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6366f1" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <rect x="3" y="4" width="18" height="18" rx="2" ry="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" />
-  </svg>
-);
-
-const ChartIcon = () => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6366f1" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <line x1="18" y1="20" x2="18" y2="10" /><line x1="12" y1="20" x2="12" y2="4" /><line x1="6" y1="20" x2="6" y2="14" />
-  </svg>
-);
-
-function App() {
-  const [data, setData] = useState([]);
-  const [processedData, setProcessedData] = useState([]);
-  const [predictions, setPredictions] = useState([]);
-  const [error, setError] = useState(null);
-  const [dataStats, setDataStats] = useState({ min: 0, max: 0 });
-
-  const handleFileUpload = useCallback((rawData) => {
-    try {
-      setData(rawData);
-      const { processed, dataStats: stats } = processData(rawData);
-      setProcessedData(processed);
-      setDataStats(stats);
-      setPredictions([]);
-      setError(null);
-    } catch (err) {
-      setError('Error processing data: ' + err.message);
-    }
-  }, []);
-
-  const handleReset = useCallback(() => {
-    setData([]);
-    setProcessedData([]);
-    setPredictions([]);
-    setDataStats({ min: 0, max: 0 });
-    setError(null);
-  }, []);
-
-  const handlePredictions = useCallback((preds) => {
-    setPredictions(preds);
-  }, []);
-
-  const stats = useMemo(() => {
-    if (!data.length) return null;
-    const dates = data.map(d => d.sales_date).sort();
-    const products = new Set(data.map(d => d.product_description));
-    const quantities = data.map(d => d.quantity_sold);
-    return {
-      records: data.length,
-      products: products.size,
-      dateRange: `${dates[0]} \u2014 ${dates[dates.length - 1]}`,
-      avgQuantity: Math.round(quantities.reduce((a, b) => a + b, 0) / quantities.length)
-    };
-  }, [data]);
-
-  return (
-    <div className="app-wrapper">
-      <div className="container">
-        <div className="app-header">
-          <h1>Smart Sales Forecasting</h1>
-          <div className="subtitle">Browser-based demand forecasting with TensorFlow.js</div>
-        </div>
-
-        <ErrorBoundary>
-          <Card className="main-card">
-            <Card.Header>
-              Data Upload
-            </Card.Header>
-            <Card.Body>
-              <FileUpload onFileUpload={handleFileUpload} error={error} />
-
-              {stats && (
-                <div className="stats-row fade-in">
-                  <div className="stat-card">
-                    <div className="stat-icon"><RecordsIcon /></div>
-                    <div className="stat-value">{stats.records}</div>
-                    <div className="stat-label">Records</div>
-                  </div>
-                  <div className="stat-card">
-                    <div className="stat-icon"><ProductsIcon /></div>
-                    <div className="stat-value">{stats.products}</div>
-                    <div className="stat-label">Products</div>
-                  </div>
-                  <div className="stat-card">
-                    <div className="stat-icon"><CalendarIcon /></div>
-                    <div className="stat-value" style={{ fontSize: '1rem' }}>{stats.dateRange}</div>
-                    <div className="stat-label">Date Range</div>
-                  </div>
-                  <div className="stat-card">
-                    <div className="stat-icon"><ChartIcon /></div>
-                    <div className="stat-value">{stats.avgQuantity}</div>
-                    <div className="stat-label">Avg Qty / Month</div>
-                  </div>
-                </div>
-              )}
-
-              <ModelTraining
-                processedData={processedData}
-                dataStats={dataStats}
-                onPredictions={handlePredictions}
-                handleReset={handleReset}
-                hasPredictions={predictions.length > 0}
-              />
-            </Card.Body>
-          </Card>
-
-          {data.length > 0 && (
-            <div className="fade-in">
-              <SalesChart data={data} predictions={predictions} />
-            </div>
-          )}
-        </ErrorBoundary>
-      </div>
-    </div>
-  );
+function Summary({series, last, horizon, explain}) {
+  const {forecast, change, average, peak} = metrics(series, last, horizon);
+  return <aside className="summary">
+    <svg className="waves" viewBox="0 0 360 130" preserveAspectRatio="none" aria-hidden="true">
+      {Array.from({length:34}, (_, i) => <path key={i} fill="none" stroke="currentColor" strokeWidth=".9"
+        d={`M-10 ${40 + i*3} C110 ${-20+i*5} 158 ${175-i*4} 246 ${75+i*1.7} S340 ${18+i*3} 380 ${10+i*3}`}/>)}
+    </svg>
+    <h2>Forecasted sales <button className="icon" aria-label="About the forecast" onClick={explain}><Info size={16}/></button></h2>
+    <div className="volume"><strong>{format(forecast)}</strong> units</div>
+    <div className="comparison">{change === null ? 'No comparable sales period' :
+      <><Change value={change}/> vs. previous {horizon} months</>}</div>
+    <dl>
+      <div><dt>Monthly average</dt><dd>{format(average)} units</dd></div>
+      <div><dt>Peak month</dt><dd>{monthLabel(peak)}</dd></div>
+    </dl>
+  </aside>;
 }
 
-export default App;
+export default function App() {
+  const [source, setSource] = useState(sample);
+  const [revision, setRevision] = useState(0);
+  const [view, setView] = useState(0);
+  const [modal, setModal] = useState('');
+  const [product, setProduct] = useState('');
+  const [horizon, setHorizon] = useState(6);
+  const data = useMemo(() => summarize(source.rows, source.predictions), [source]);
+  const {first, last, total, products} = data;
+  const demo = source === sample;
+  const history = view === 2;
+  const close = () => setModal('');
+  function replace(next) {
+    setSource(next);
+    setRevision(previous => previous + 1);
+    setView(0);
+    setProduct('');
+    setHorizon(6);
+    close();
+  }
+  function exportForecast(name) {
+    const rows = source.predictions.filter(row => (!name || row.product_description === name)
+      && monthIndex(row.sales_date) <= last + horizon);
+    downloadCSV(rows, 'smart-forecast.csv');
+  }
+  return <>
+    <header>
+      <div className="wrap header-inner">
+        <div className="brand"><img width="34" src="/smart.svg" alt=""/>SMart</div>
+        <nav aria-label="Main navigation">
+          {views.map(([name, Icon], i) => <button key={name} aria-current={view === i ? 'page' : undefined}
+            onClick={() => {setView(i); setProduct('');}}><Icon size={17}/>{name}</button>)}
+        </nav>
+        <div className="tools">
+          <button className="icon" title="How it works" aria-label="How it works" onClick={() => setModal('guide')}><CircleHelp size={20}/></button>
+          <button className="primary" onClick={() => setModal('import')}><Upload size={16}/>Import CSV</button>
+        </div>
+      </div>
+    </header>
+    <main className="wrap">
+      <div className="page-head row">
+        <div>
+          <h1>{['Sales forecast', 'Products', 'Sales data'][view]}</h1>
+          <div className="source">
+            <Database size={14}/><span title={source.name}>{source.name}</span><i/>
+            {history ? rangeLabel(first, last) : rangeLabel(last+1, last+horizon)}
+          </div>
+        </div>
+        <div className="actions">
+          {history ? <>
+            {!demo && <button onClick={() => setModal('reset')}><Trash2 size={16}/>Remove data</button>}
+            <button onClick={() => downloadCSV(source.rows, 'smart-sales.csv')}><Download size={16}/>Download CSV</button>
+          </> : <>
+            <Select label="Forecast horizon" icon={CalendarDays} value={horizon} onChange={v => setHorizon(Number(v))}>
+              {[3,6].map(n => <option key={n} value={n}>Next {n} months</option>)}
+            </Select>
+            <button onClick={() => exportForecast(view === 0 ? product : '')}><Download size={16}/>Export CSV</button>
+          </>}
+        </div>
+      </div>
+      {view === 0 && <div className="overview">
+        <SalesChart key={revision} data={data} product={product} horizon={horizon} onSelect={setProduct}/>
+        <Summary last={last} series={products.get(product) ?? total} horizon={horizon} explain={() => setModal('guide')}/>
+      </div>}
+      <Records key={view + '-' + revision} data={data} rows={history ? source.rows : null} demo={demo} horizon={horizon} onProduct={setModal}/>
+    </main>
+    {modal === 'import' && <FileUpload onImport={replace} onClose={close}/>}
+    {modal === 'reset' && <Modal title="Remove imported data?" onClose={close}>
+      <p>This clears the current forecast and restores the sample data. Your original file stays on your device.</p>
+      <div className="actions"><button onClick={close}>Cancel</button><button className="primary" onClick={() => replace(sample)}>Remove data</button></div>
+    </Modal>}
+    {modal === 'guide' && <Modal title="How SMart works" onClose={close}>
+      {demo && <p>You’re exploring sample sales and illustrative projections. Import a CSV to generate your own forecast.</p>}
+      <h3>Monthly sales</h3>
+      <p>SMart adds up units for each product and month. Blue shows historical sales. Orange shows estimated demand. Gaps indicate missing months.</p>
+      <h3>Forecast period</h3>
+      <p>A TensorFlow.js model trains on your imported data in this tab. Choose the next three or six months after the last record. These estimates can vary between runs.</p>
+      <h3>Reading the change</h3>
+      <p>Projected units are compared with the same number of preceding months. A dash means the comparison lacks a full history or a nonzero baseline. The small trends in the product table show up to 12 months of actual sales.</p>
+      <p>The product selector applies to the chart, summary and export. The breakdown always compares all products.</p>
+    </Modal>}
+    {modal?.series && <Modal wide title={modal.name} onClose={close}>
+      <p>{rangeLabel(last+1, last+horizon)} · <strong>{format(modal.forecast)} units</strong> <Change value={modal.change}/></p>
+      <SalesChart data={data} product={modal.name} horizon={horizon}/>
+      <div className="actions"><button onClick={() => exportForecast(modal.name)}><Download size={16}/>Export product CSV</button>
+        <button className="primary" onClick={() => {setView(0); setProduct(modal.name); close(); window.scrollTo(0,0);}}>Show in overview</button></div>
+    </Modal>}
+  </>;
+}

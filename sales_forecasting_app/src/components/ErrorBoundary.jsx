@@ -1,37 +1,15 @@
-import React from 'react';
-import { Alert } from 'react-bootstrap';
+import { Component } from 'react';
 
-class ErrorBoundary extends React.Component {
-  constructor(props) {
-    super(props);
-    this.state = { hasError: false, error: null };
-  }
-
-  static getDerivedStateFromError(error) {
-    return { hasError: true, error };
-  }
-
-  componentDidCatch(error, errorInfo) {
-    console.error('Error caught by boundary:', error, errorInfo);
-  }
-
+export default class ErrorBoundary extends Component {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
   render() {
-    if (this.state.hasError) {
-      return (
-        <Alert variant="danger">
-          <Alert.Heading>Something went wrong!</Alert.Heading>
-          <p>{this.state.error.toString()}</p>
-          <hr />
-          <p className="mb-0">
-            Please refresh the page and try again. If the problem persists, 
-            contact support.
-          </p>
-        </Alert>
-      );
-    }
-
-    return this.props.children;
+    return this.state.failed ? (
+      <main className="wrap" role="alert">
+        <h1>SMart couldn’t display this forecast.</h1>
+        <p>Reload to return to sample data. You can then import your CSV again.</p>
+        <button className="primary" onClick={() => location.reload()}>Reload</button>
+      </main>
+    ) : this.props.children;
   }
 }
-
-export default ErrorBoundary;
