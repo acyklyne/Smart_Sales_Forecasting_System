@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseCSV, metrics, summarize, monthIndex, monthKey } from '../src/utils/dataProcessing.js';
+import { parseCSV, metrics, summarize, monthIndex, monthKey, scenarioRows, forecastExport } from '../src/utils/dataProcessing.js';
 import { sample } from '../src/utils/sample.js';
 import { trainModel } from '../src/utils/modelUtils.js';
 
@@ -56,4 +56,37 @@ test('model produces six finite monthly projections per product including year r
   assert.equal(forecast.length,12);
   assert.equal(forecast[11].sales_date,'2026-06');
   assert.ok(forecast.every(row => Number.isSafeInteger(row.predicted_quantity) && row.predicted_quantity >= 0));
+});
+
+test('demand scenarios never change the baseline, and products reconcile with exports', () => {
+  const rows = sample.predictions;
+  const base = summarize(sample.rows, rows);
+  assert.equal(scenarioRows(rows, 0), rows);
+  for (const percent of [-30, -7, 12, 30]) {
+    const projected = summarize(sample.rows, scenarioRows(rows, percent));
+    for (const horizon of [3, 6]) {
+      const exported = forecastExport(rows, base.last, horizon, '', percent);
+      assert.equal(exported.length, horizon * base.products.size);
+      const sum = exported.reduce((total, row) => total + row.scenario_quantity, 0);
+      const totals = metrics(projected.total, base.last, horizon);
+      assert.equal(sum, totals.forecast);
+      assert.equal(totals.actual, metrics(base.total, base.last, horizon).actual);
+      assert.equal(exported[0].demand_change_percent, percent);
+      assert.equal(exported[0].predicted_quantity, 1230);
+      assert.equal(exported[0].scenario_quantity, Math.round(1230 * (100 + percent) / 100));
+    }
+  }
+  assert.equal(rows[0].predicted_quantity, 1230);
+});
+
+test('a filtered scenario export follows the selected horizon and product', () => {
+  const last = monthIndex('2025-12');
+  const product = 'Wireless Mouse';
+  const scenario = forecastExport(sample.predictions, last, 3, product, 10);
+  assert.equal(scenario.length, 3);
+  assert.ok(scenario.every(row => row.product_description === product));
+  assert.deepEqual(scenario.map(row => row.scenario_quantity), [825, 798, 902]);
+  const original = forecastExport(sample.predictions, last, 3, product, 0);
+  assert.deepEqual(original.map(row => row.predicted_quantity), [750, 725, 820]);
+  assert.ok(original.every(row => !('scenario_quantity' in row)));
 });

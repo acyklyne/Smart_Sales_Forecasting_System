@@ -81,3 +81,21 @@ export function metrics(series, last, horizon) {
   const peak = last + 1 + future.indexOf(Math.max(...future));
   return { actual, forecast, change, peak, average: Math.round(forecast / horizon) };
 }
+
+// Round once at product/month level so the scenario, records and CSV agree.
+export function scenarioRows(predictions, percent) {
+  if (percent === 0) return predictions;
+  return predictions.map(row => ({
+    ...row,
+    predicted_quantity: Math.round(row.predicted_quantity * (100 + percent) / 100),
+  }));
+}
+
+export function forecastExport(predictions, last, horizon, product, percent) {
+  const rows = predictions.filter(row => (!product || row.product_description === product)
+    && monthIndex(row.sales_date) <= last + horizon);
+  if (!percent) return rows;
+  return scenarioRows(rows, percent).map((row, i) => ({
+    ...rows[i], demand_change_percent: percent, scenario_quantity: row.predicted_quantity,
+  }));
+}

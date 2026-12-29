@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, Search, X } from 'lucide-react';
 import { format, metrics, monthIndex, monthLabel } from '../utils/dataProcessing';
 import { Change } from './Controls';
@@ -15,11 +15,22 @@ function Sparkline({series, last}) {
   </svg>;
 }
 
-export default function Records({data, rows, horizon, demo, onProduct}) {
+export default function Records({data, rows, horizon, demo, adjustment, onReset, onProduct}) {
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(0);
   const [sort, setSort] = useState(rows ? 'date' : 'forecast');
   const [direction, setDirection] = useState(-1);
+  const input = useRef(null);
+  useEffect(() => {
+    function onShortcut(event) {
+      if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey ||
+          event.target.closest?.('input, select, textarea, dialog') || document.querySelector('dialog[open]')) return;
+      event.preventDefault();
+      input.current.focus();
+    }
+    window.addEventListener('keydown', onShortcut);
+    return () => window.removeEventListener('keydown', onShortcut);
+  }, []);
   const size = 10;
   const columns = rows ? {date:'Sales Month', name:'Product', quantity:'Units Sold'} :
     {name:'Product', actual:'Last ' + horizon + ' Months', forecast:'Next ' + horizon + ' Months', change:'Change'};
@@ -37,11 +48,15 @@ export default function Records({data, rows, horizon, demo, onProduct}) {
   return <section className="panel records">
     <div className="row">
       <h2>{rows ? 'Sales Records' : 'Product Breakdown'} <small>{format(items.length)}</small></h2>
-      <label className="search">
+      <div className="actions">
+      {!!adjustment && <button className="scenario-tag" title="Reset Scenario" onClick={onReset}>
+        Scenario {adjustment > 0 ? '+' : ''}{adjustment}% <X size={13}/></button>}
+      <div className="search">
         <Search size={16}/>
-        <input aria-label="Search Products" placeholder="Search Products" value={query} onChange={e => search(e.target.value)}/>
-        {query && <button className="icon" aria-label="Clear Search" onClick={() => search('')}><X size={16}/></button>}
-      </label>
+        <input ref={input} onKeyDown={e => { if (e.key === 'Escape') { search(''); input.current.blur(); } }} aria-label="Search Products" placeholder="Search Products" value={query} onChange={e => search(e.target.value)}/>
+        {query ? <button className="icon" aria-label="Clear Search" onClick={() => search('')}><X size={16}/></button> : <kbd>/</kbd>}
+      </div>
+      </div>
     </div>
     <div className="table-scroll">
       <table className={rows ? 'history' : 'products'}>

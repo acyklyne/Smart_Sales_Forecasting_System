@@ -20,10 +20,11 @@ The opening dataset contains fictional sales for eight products and fixed illust
 
 1. Choose **Import CSV** to download a sample or select your own file. Check the record count and date range, then choose **Generate Forecast**.
 2. Review the **Overview** for actual and forecast units. The product selector changes the chart, summary and exported forecast. The table below always compares the full catalog.
-3. Search or sort **Products**. Select a row to inspect that product and export its forecast.
-4. Open **Sales Data** to inspect the original records, download a CSV or remove an import and restore the sample.
+3. Use **Demand Scenario** to explore a change of −30% to +30% across all products. Monthly projections round to whole units. Expand the chart to compare the original and adjusted values. **Export Scenario** includes both values, and **Reset Scenario** restores the base forecast.
+4. Search or sort **Products**. Press `/` to focus search, then select a row to inspect that product and export its forecast.
+5. Open **Sales Data** to inspect the original records, download a CSV or **Clear Data**. Choose **Load Sample Data** on the empty dashboard to restore the demo.
 
-The current import lives in memory. Refreshing or closing the tab clears it. Download any results you want to keep.
+The current import lives in memory. Refreshing or closing the tab clears it. Download any results you want to keep. Only the theme and the choice to hide or restore the sample are saved in browser storage.
 
 ## CSV format
 
