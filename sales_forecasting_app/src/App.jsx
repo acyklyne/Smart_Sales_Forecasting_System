@@ -55,7 +55,7 @@ export default function App() {
   return <>
     <header>
       <div className="wrap header-inner">
-        <div className="brand"><img width="34" src="/smart.svg" alt=""/>SMart</div>
+        <div className="brand"><img width="34" src={import.meta.env.BASE_URL + 'smart.svg'} alt=""/>SMart</div>
         <nav aria-label="Main Navigation">
           {views.map(([name, Icon], i) => <button key={name} aria-current={view === i ? 'page' : undefined}
             onClick={() => {setView(i); setProduct('');}}><Icon size={17}/>{name}</button>)}
